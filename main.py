@@ -1,23 +1,42 @@
 from configs.config import PLOTS_PATH
-from src.data_preprocessing import clean_data, load_data
+from src.data_preprocessing import clean_data, load_data, sample_data, split_data
 from src.descriptive.descriptive import run_descriptive_analysis
+from src.predictive.predictive import run_model
+
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.linear_model import Ridge
+from sklearn.tree import DecisionTreeRegressor
 
 
 def main():
+
+    # reading in, cleaning, and taking a sample of the data
     raw_data = load_data()
     clean_df = clean_data(raw_data)
-    summary, _ = run_descriptive_analysis(clean_df)
+    sampled_df = sample_data(clean_df, n_rows=50000,
+                             stratify_col="state", random_state=51)
 
-    lowest = summary.loc[summary["average_price"].idxmin()]
-    highest = summary.loc[summary["average_price"].idxmax()]
-    print(f"Loaded {len(raw_data):,} listings; {len(clean_df):,} remain after cleaning.")
-    print(
-        f"Average listing prices range from {lowest['state']} "
-        f"(${lowest['average_price']:,.0f}) to {highest['state']} "
-        f"(${highest['average_price']:,.0f})."
-    )
-    print(f"State price summary saved to: {PLOTS_PATH / 'state_price_summary.csv'}")
-    print(f"Choropleth saved to: {PLOTS_PATH / 'state_average_prices.png'}")
+    # running descriptive analysis
+    summary = run_descriptive_analysis(clean_df)
+
+    # splitting data for predictive analysis
+    X_train, X_test, y_train, y_test = split_data(sampled_df)
+
+    # running predictive models
+    # ridge_01 = run_model("Ridge (alpha=0.1)", Ridge(
+    #   alpha=0.1), X_train, X_test, y_train, y_test, PLOTS_PATH)
+
+    # ridge_10 = run_model("Ridge (alpha=10.0)", Ridge(
+    #   alpha=10.0), X_train, X_test, y_train, y_test, PLOTS_PATH)
+
+    # decision_tree = run_model("Decision Tree", DecisionTreeRegressor(
+    #   max_depth=12, min_samples_leaf=2, random_state=51), X_train, X_test, y_train, y_test, PLOTS_PATH)
+
+    grad_boost = run_model("Gradient Boosting", GradientBoostingRegressor(
+        random_state=51), X_train, X_test, y_train, y_test, PLOTS_PATH)
+
+    tuned_model = run_model("Gradient Boosting Tuned", GradientBoostingRegressor(
+        random_state=51, learning_rate=0.05, max_depth=3, n_estimators=150), X_train, X_test, y_train, y_test, PLOTS_PATH)
 
 
 if __name__ == "__main__":

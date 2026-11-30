@@ -71,4 +71,4 @@ def run_descriptive_analysis(df: pd.DataFrame):
     chart.save(PLOTS_PATH / "state_average_prices.png")
     summary.to_csv(PLOTS_PATH / "state_price_summary.csv", index=False)
 
-    return summary, chart
+    return summary
