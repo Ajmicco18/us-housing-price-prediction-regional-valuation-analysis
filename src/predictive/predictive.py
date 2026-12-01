@@ -1,5 +1,4 @@
-import re
-
+# imports
 import altair as alt
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -11,7 +10,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from configs.config import CATEGORICAL_FEATURES, NUMERIC_FEATURES
 
 
-def build_model_pipeline(model) -> Pipeline:
+# building the numeric and categorical data preprocessing pipelines
+def build_model_pipeline(model):
     """Build a pipeline that imputes/scales numeric and encodes categorical features."""
     numeric_pipeline = Pipeline(
         [
@@ -43,7 +43,8 @@ def build_model_pipeline(model) -> Pipeline:
     )
 
 
-def evaluate_model(name: str, fitted_model, X_test, y_test) -> tuple[dict, pd.Series]:
+# evaluating the model
+def evaluate_model(name, fitted_model, X_test, y_test):
     """Evaluate a fitted model on held-out test data and return metrics + predictions."""
     preds = fitted_model.predict(X_test)
 
@@ -61,6 +62,7 @@ def evaluate_model(name: str, fitted_model, X_test, y_test) -> tuple[dict, pd.Se
     return metrics, preds
 
 
+# plotting the regression line
 def plot_regression_fit(
     name, y_test, preds, output_dir, max_points: int = 3000
 ):
@@ -98,6 +100,8 @@ def plot_regression_fit(
     chart.save(output_dir / f"{name}_fit.png", scale_factor=3)
     return chart
 
+# running the model
+
 
 def run_model(
     name,
@@ -108,10 +112,6 @@ def run_model(
     y_test,
     output_dir
 ):
-    """
-    Train, optionally tune, evaluate, and plot a single regression model.
-    Pass param_grid (with 'model__' prefixes) to run GridSearchCV.
-    """
     pipeline = build_model_pipeline(model)
 
     pipeline.fit(X_train, y_train)

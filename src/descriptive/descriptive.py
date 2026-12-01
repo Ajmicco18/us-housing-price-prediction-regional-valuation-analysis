@@ -1,3 +1,4 @@
+# imports
 from pathlib import Path
 
 import altair as alt
@@ -6,9 +7,11 @@ import pandas as pd
 
 from configs.config import PLOTS_PATH, STATE_FIPS, TARGET_COLUMN
 
+# using the states altair dataset for boundaries
 STATES = alt.topo_feature(data.us_10m.url, feature="states")
 
 
+# summarizing the prices by state
 def summarize_prices_by_state(df: pd.DataFrame):
     summary = (
         df.dropna(subset=["state", TARGET_COLUMN])
@@ -20,6 +23,8 @@ def summarize_prices_by_state(df: pd.DataFrame):
     )
     summary["average_price"] = summary["average_price"].round(2)
     return summary
+
+# creating the choropleth for the state data
 
 
 def create_state_choropleth(summary: pd.DataFrame):
@@ -63,6 +68,7 @@ def create_state_choropleth(summary: pd.DataFrame):
     )
 
 
+# running the descriptive analysis
 def run_descriptive_analysis(df: pd.DataFrame):
     summary = summarize_prices_by_state(df)
     chart = create_state_choropleth(summary)

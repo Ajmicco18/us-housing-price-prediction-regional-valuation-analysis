@@ -8,11 +8,15 @@ from configs.config import (
     TARGET_COLUMN,
 )
 
+# loading the data from the data folder
+
 
 def load_data():
     df = pd.read_csv(DATA_PATH)
 
     return df
+
+# cleaning the data (remove duplicates and prices <=0)
 
 
 def clean_data(df):
@@ -28,6 +32,7 @@ def clean_data(df):
     return clean_df
 
 
+# taking a sample of the data to reduce training time
 def sample_data(df, n_rows, stratify_col, random_state):
     if len(df) <= n_rows:
         return df.copy()
@@ -45,6 +50,7 @@ def sample_data(df, n_rows, stratify_col, random_state):
     return sampled_df.reset_index(drop=True)
 
 
+# splitting the data into testing and training sets
 def split_data(df, test_size=0.3, random_state=42):
     """Clean and split the data; preprocessing is fitted later on training data."""
     clean_df = clean_data(df)
